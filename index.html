@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Consent Practice Site</title>
+
+<!-- Google Tag Manager -->
+<script data-cookieconsent="ignore">(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-NVJV4H3X');</script>
+<!-- End Google Tag Manager -->
+
+<style>
+  :root { --ink:#1d2433; --muted:#5b6475; --line:#d9dde5; --accent:#2f5bd3; --ok:#1f8a4c; --no:#b3261e; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--ink); background:#f6f7f9; }
+  header, main, footer { max-width: 860px; margin: 0 auto; padding: 0 20px; }
+  header { padding-top: 32px; }
+  h1 { margin: 0 0 4px; font-size: 1.7rem; }
+  .sub { color: var(--muted); margin: 0 0 24px; }
+  section { background:#fff; border:1px solid var(--line); border-radius:10px; padding:18px 20px; margin-bottom:18px; }
+  h2 { margin:0 0 10px; font-size:1.1rem; }
+  .row { display:flex; flex-wrap:wrap; gap:10px; }
+  button { font:inherit; padding:8px 14px; border-radius:6px; border:1px solid var(--accent); background:var(--accent); color:#fff; cursor:pointer; }
+  button.secondary { background:#fff; color:var(--accent); }
+  input[type=email] { font:inherit; padding:8px 10px; border:1px solid var(--line); border-radius:6px; min-width:240px; }
+  table { border-collapse: collapse; width:100%; }
+  td, th { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); font-size:.95rem; }
+  .yes { color:var(--ok); font-weight:600; } .no { color:var(--no); font-weight:600; }
+  #dl-log { font:13px/1.45 ui-monospace, Consolas, monospace; background:#11151d; color:#d7e0ef; border-radius:8px; padding:12px; max-height:320px; overflow:auto; white-space:pre-wrap; margin:0; }
+  .note { color:var(--muted); font-size:.9rem; margin:8px 0 0; }
+  footer { color:var(--muted); font-size:.9rem; padding-bottom:40px; }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NVJV4H3X"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+
+<header>
+  <h1>Consent Practice Site</h1>
+  <p class="sub">A test page for practising Cookiebot, Google Tag Manager and GA4 Consent Mode.</p>
+</header>
+
+<main>
+  <section>
+    <h2>1. Current Cookiebot consent</h2>
+    <table>
+      <tr><th>Category</th><th>Consent</th><th>Google consent types it controls</th></tr>
+      <tr><td>Necessary</td><td id="c-necessary">–</td><td>security_storage</td></tr>
+      <tr><td>Preferences</td><td id="c-preferences">–</td><td>functionality_storage, personalization_storage</td></tr>
+      <tr><td>Statistics</td><td id="c-statistics">–</td><td>analytics_storage</td></tr>
+      <tr><td>Marketing</td><td id="c-marketing">–</td><td>ad_storage, ad_user_data, ad_personalization</td></tr>
+    </table>
+    <div class="row" style="margin-top:12px">
+      <button class="secondary" id="renew" type="button">Change my consent</button>
+      <button class="secondary" id="withdraw" type="button">Withdraw consent</button>
+    </div>
+    <p class="note" id="cb-status">Waiting for Cookiebot to load…</p>
+  </section>
+
+  <section>
+    <h2>2. Things to track</h2>
+    <p>Each button has an id starting <code>btn-</code>, so the GTM click trigger picks it up.</p>
+    <div class="row">
+      <button id="btn-download-brochure" type="button">Download brochure</button>
+      <button id="btn-book-call" type="button">Book a call</button>
+      <button id="btn-pricing" type="button" class="secondary">See pricing</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>3. Newsletter form (pushes a dataLayer event)</h2>
+    <form id="newsletter" class="row">
+      <input type="email" id="email" placeholder="you@example.com" required>
+      <button type="submit">Sign up</button>
+    </form>
+    <p class="note">Nothing is sent anywhere. Submitting only pushes <code>{event: 'newsletter_signup', form_location: 'homepage'}</code>. The email address is never put in the dataLayer (good habit: no personal data in GA4).</p>
+  </section>
+
+  <section>
+    <h2>4. Live dataLayer</h2>
+    <p class="note" style="margin:0 0 8px">Every push to <code>window.dataLayer</code>, newest at the bottom. Watch the <code>consent</code> commands and <code>cookie_consent_*</code> events appear as you accept or decline.</p>
+    <pre id="dl-log"></pre>
+  </section>
+</main>
+
+<footer>
+  <p><a href="cookie-policy.html">Cookie policy</a> · Go to another page to check that your choice is remembered and the cookie_consent events fire again on load.</p>
+</footer>
+
+<script data-cookieconsent="ignore">
+  // ---- Consent readout, using the Cookiebot JavaScript API ----
+  function mark(id, val) {
+    var el = document.getElementById(id);
+    el.textContent = val ? 'Granted' : 'Denied';
+    el.className = val ? 'yes' : 'no';
+  }
+  function showConsent() {
+    if (!window.Cookiebot) return;
+    var c = Cookiebot.consent;
+    mark('c-necessary', c.necessary); mark('c-preferences', c.preferences);
+    mark('c-statistics', c.statistics); mark('c-marketing', c.marketing);
+    document.getElementById('cb-status').textContent =
+      Cookiebot.hasResponse ? 'Visitor has answered the banner. Consent ID: ' + (c.stamp || 'n/a')
+                            : 'Visitor has not answered the banner yet.';
+  }
+  window.addEventListener('CookiebotOnConsentReady', showConsent);
+  window.addEventListener('CookiebotOnLoad', showConsent);
+  document.getElementById('renew').onclick = function () { if (window.Cookiebot) Cookiebot.renew(); };
+  document.getElementById('withdraw').onclick = function () { if (window.Cookiebot) Cookiebot.withdraw(); };
+  setTimeout(function () {
+    if (!window.Cookiebot) document.getElementById('cb-status').textContent =
+      'Cookiebot has not loaded. Check that GTM is published (or in Preview) and the Cookiebot CMP tag has your Domain Group ID.';
+  }, 5000);
+
+  // ---- Newsletter form ----
+  document.getElementById('newsletter').addEventListener('submit', function (e) {
+    e.preventDefault();
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({ event: 'newsletter_signup', form_location: 'homepage' });
+    this.reset();
+  });
+
+  // ---- Live dataLayer viewer (reads only; never changes dataLayer) ----
+  (function () {
+    var seen = 0, log = document.getElementById('dl-log');
+    function fmt(entry) {
+      // gtag('consent', ...) calls are pushed as an "arguments" object
+      if (entry && typeof entry === 'object' && !Array.isArray(entry) && entry.length !== undefined && entry[0] === 'consent') {
+        return 'gtag consent ' + entry[1] + ' ' + JSON.stringify(entry[2]);
+      }
+      try {
+        return JSON.stringify(entry, function (k, v) {
+          if (v instanceof HTMLElement) return '<' + v.tagName.toLowerCase() + (v.id ? '#' + v.id : '') + '>';
+          return v;
+        });
+      } catch (err) { return String(entry); }
+    }
+    setInterval(function () {
+      var dl = window.dataLayer || [];
+      while (seen < dl.length) {
+        log.textContent += new Date().toLocaleTimeString() + '  ' + fmt(dl[seen]) + '\n';
+        seen++;
+        log.scrollTop = log.scrollHeight;
+      }
+    }, 300);
+  })();
+</script>
+</body>
+</html>
